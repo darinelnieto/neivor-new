@@ -888,4 +888,34 @@ table.bg-none:not(.form-table) thead th.bg-purple-light-2{
             object-fit: contain;
         }
     }
+}// Search pill (label > svg + input[type=search]) — resources-list, blog_listing
+.search-pill{
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    margin: 0;
+    svg{
+        position: absolute;
+        left: 16px;
+        pointer-events: none;
+    }
+    input{
+        width: 100%;
+        border: 1px solid #E0D9FF;
+        border-radius: 35px;
+        outline: none;
+        box-shadow: 0px 1px 2px 0px #0000000D;
+        background: $white;
+        padding: 6px 16px 6px 40px;
+        color: $violeta_dark;
+        transition: all .3s ease;
+        &::placeholder{
+            color: #B8B2CC;
+        }
+        &:focus{
+            border-color: $violeta;
+            background: #F1EBFF;
+        }
+    }
 }

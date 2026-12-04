@@ -856,6 +856,11 @@ function blog_listing_posts_handler($request) {
     );
   }
 
+  $search = sanitize_text_field($request['search'] ?? '');
+  if ($search !== '') {
+    $args['s'] = $search;
+  }
+
   $blog_query = new WP_Query($args);
   $posts = array();
 
@@ -2236,6 +2241,11 @@ function resources_filter_handler($request){
       'field' => 'slug',
       'terms' => $request['category']
     );
+  }
+
+  $search = sanitize_text_field($request['search'] ?? '');
+  if ($search !== '') {
+    $args['s'] = $search;
   }
 
   $resources_list = new WP_Query($args);

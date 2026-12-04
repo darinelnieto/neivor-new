@@ -31,6 +31,14 @@
             margin: 0;
         }
 
+        // Search (base styles: .search-pill in _default_theme.scss)
+        .blog-listing-search {
+            width: 280px;
+            input {
+                height: 48px;
+            }
+        }
+
         .option {
             display: flex;
             gap: 12px;
@@ -80,6 +88,14 @@
         margin-bottom: 48px;
         position: relative;
         z-index: 1;
+        transition: opacity .3s ease;
+        &.is-loading {
+            opacity: .5;
+            pointer-events: none;
+        }
+        .no-results {
+            grid-column: 1 / -1;
+        }
         &.grid {
             grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
 
@@ -257,6 +273,11 @@
 
             .title {
                 font-size: 24px;
+            }
+
+            .filters-options,
+            .blog-listing-search {
+                width: 100%;
             }
         }
     }

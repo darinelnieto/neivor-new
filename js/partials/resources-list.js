@@ -1,5 +1,8 @@
 // JS for partial: resources-list\n
 var tax_name = '';
+var search_term = '';
+var searchTimer = null;
+var currentRequest = null;
 var currentPage = 1;
 var perPage = 9;
 var url = _sajoURL_ + '/wp-json/resources/list';
@@ -19,6 +22,19 @@ $('.resources-list-partial-c4f913 .taxonomy-list').on('click', 'button', functio
     get_resurces();
 });
 
+$root.find('.resources-search-input').on('input', function () {
+    var value = $.trim($(this).val());
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () {
+        if (value === search_term) {
+            return;
+        }
+        search_term = value;
+        currentPage = 1;
+        get_resurces();
+    }, 350);
+});
+
 $pagination.on('click', '.page-btn, .page-nav', function () {
     var page = $(this).data('page');
     if (!page) {
@@ -31,7 +47,8 @@ $pagination.on('click', '.page-btn, .page-nav', function () {
 
 function render_resources(items) {
     if (!Array.isArray(items) || !items.length) {
-        $results.html('<p class="no-results">No hay recursos disponibles.</p>');
+        var message = search_term ? 'No encontramos recursos para "' + search_term + '".' : 'No hay recursos disponibles.';
+        $results.html($('<p class="no-results p-size-16 dark-color"></p>').text(message));
         $pagination.html('');
         return;
     }
@@ -110,11 +127,16 @@ function render_pagination(meta) {
 }
 
 function get_resurces() {
-    $.ajax({
+    if (currentRequest) {
+        currentRequest.abort();
+    }
+    $results.addClass('is-loading');
+    currentRequest = $.ajax({
         type: 'GET',
         url: url,
         data: {
             category: tax_name,
+            search: search_term,
             page: currentPage,
             per_page: perPage
         }
@@ -124,9 +146,17 @@ function get_resurces() {
             current_page: resp.current_page || 1,
             total_pages: resp.total_pages || 1
         });
-    }).catch(function(err){
+    }).fail(function(err, status){
+        if (status === 'abort') {
+            return;
+        }
         console.error(err);
         alert('No se pudieron cargar los recursos.');
+    }).always(function(xhr, status){
+        if (status !== 'abort') {
+            $results.removeClass('is-loading');
+            currentRequest = null;
+        }
     });
 }
 

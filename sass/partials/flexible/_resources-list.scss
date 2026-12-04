@@ -27,8 +27,20 @@
             }
         }
     }
+    // Search (base styles: .search-pill in _default_theme.scss)
+    .resources-search{
+        @media(min-width:992px){
+            max-width: 320px;
+            margin-left: auto;
+        }
+    }
     // Posts contain
     .resources-results{
+        transition: opacity .3s ease;
+        &.is-loading{
+            opacity: .5;
+            pointer-events: none;
+        }
         article{
             a{
                 text-decoration: none;

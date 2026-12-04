@@ -7,6 +7,9 @@ $(document).ready(function () {
     let currentPage = 1;
     let totalPages = 1;
     let currentView = 'grid';
+    let searchTerm = '';
+    let searchTimer = null;
+    let currentRequest = null;
     const isMobile = $(window).width() < 576;
     const postsPerPage = isMobile ? 3 : 6;
 
@@ -16,6 +19,7 @@ $(document).ready(function () {
     const postsContainer = section.find('.posts-container');
     const loadMoreBtn = section.find('.load-more-btn');
     const viewButtons = section.find('.option button');
+    const searchInput = section.find('.blog-listing-search-input');
 
     // Initial load
     loadPosts(1);
@@ -27,6 +31,20 @@ $(document).ready(function () {
             currentPage++;
             loadPosts(currentPage);
         }
+    });
+
+    // Async search
+    searchInput.on('input', function () {
+        const value = $.trim($(this).val());
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(function () {
+            if (value === searchTerm) {
+                return;
+            }
+            searchTerm = value;
+            currentPage = 1;
+            loadPosts(1);
+        }, 350);
     });
 
     // View change buttons
@@ -43,7 +61,13 @@ $(document).ready(function () {
     });
 
     function loadPosts(page) {
-        $.ajax({
+        if (currentRequest) {
+            currentRequest.abort();
+        }
+        if (page === 1) {
+            postsContainer.addClass('is-loading');
+        }
+        currentRequest = $.ajax({
             url: '/wp-json/blog-listing/posts',
             type: 'GET',
             data: {
@@ -51,23 +75,36 @@ $(document).ready(function () {
                 per_page: postsPerPage,
                 post_type: postType,
                 taxonomy: taxonomy,
-                term_id: termId
+                term_id: termId,
+                search: searchTerm
             },
             success: function (response) {
                 totalPages = response.pages;
                 renderPosts(response.posts, page);
 
-                if (currentPage >= totalPages) {
-                    loadMoreBtn.hide();
-                }
+                loadMoreBtn.toggle(currentPage < totalPages);
             },
-            error: function (error) {
+            error: function (error, status) {
+                if (status === 'abort') {
+                    return;
+                }
                 console.error('Error al cargar posts:', error);
+            },
+            complete: function (xhr, status) {
+                if (status !== 'abort') {
+                    postsContainer.removeClass('is-loading');
+                    currentRequest = null;
+                }
             }
         });
     }
 
     function renderPosts(posts, page) {
+        if (page === 1 && (!Array.isArray(posts) || !posts.length)) {
+            const message = searchTerm ? 'No encontramos artículos para "' + searchTerm + '".' : 'No hay artículos disponibles.';
+            postsContainer.html($('<p class="no-results p-size-16 dark-color"></p>').text(message));
+            return;
+        }
         const postsHTML = posts.map(post => `
             <article class="post-item" data-id="${post.id}">
                 <a href="${post.permalink}" class="post-link">
