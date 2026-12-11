@@ -2172,6 +2172,19 @@ function ditto_webp_filter_srcset($sources) {
   return $sources;
 }
 add_filter('wp_calculate_image_srcset', 'ditto_webp_filter_srcset', 20);
+// Google XML Sitemaps pings IndexNow on every post publish, including internal post types
+// (acf-field, acf-field-group, revisions...). Syncing a big ACF group fires hundreds of
+// blocking HTTP requests and times out (504). Only let it run for public post types.
+add_action('transition_post_status', function ($new_status, $old_status, $post) {
+  if (!function_exists('indexnow_after_post_save')) return;
+  if (is_post_type_viewable($post->post_type)) {
+    if (!has_action('transition_post_status', 'indexnow_after_post_save')) {
+      add_action('transition_post_status', 'indexnow_after_post_save', 10, 3);
+    }
+  } else {
+    remove_action('transition_post_status', 'indexnow_after_post_save', 10);
+  }
+}, 9, 3);
 // 
 function resources_posts(){
   $arg = array(

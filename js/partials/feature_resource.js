@@ -1,0 +1,1 @@
+// JS for partial: feature_resource\n

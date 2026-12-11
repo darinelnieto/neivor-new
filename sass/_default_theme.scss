@@ -356,41 +356,44 @@ section#footer-blue {
 .lh-24{
     line-height: 24px;
 }
+.lh-1{
+    line-height: 1.2;
+}
 // Colors
-.white-color{
+.white-color, .hv-white-color:hover{
     color: $white;
 }
-.gray-color{
+.gray-color, .hv-gray-color:hover{
     color: #484554 !important;
 }
-.red-dark{
+.red-dark, .hv-red-dark:hover{
     color: #DC2626;
 }
-.red-color{
+.red-color, .hv-red-color:hover{
     color: #BA1A1A !important;
 }
-.dark-color{
+.dark-color, .hv-dark-color:hover{
     color: #1C1A27 !important;
 }
-.violeta-dark{
+.violeta-dark, .hv-violeta-dark:hover{
     color: #3D3654;
 }
-.violeta-light{
+.violeta-light, .hv-violeta-light:hover{
     color: #FAF9FF;
 }
-.marron-color{
+.marron-color, .hv-marron:hover{
     color: #D97706;
 }
-.green-color{
+.green-color, .hv-green-color:hover{
     color: #059669 !important;
 }
-.pink-color{
+.pink-color, .hv-pink-color:hover{
     color: #BD4CF0;
 }
-.violeta-color{
+.violeta-color, .hv-violeta-color:hover{
     color: $violeta;
 }
-.pueple-color-pr{
+.pueple-color-pr, .hv-pueple-color-pr:hover{
     color: #C7BFFF;
 }
 .purple-light{

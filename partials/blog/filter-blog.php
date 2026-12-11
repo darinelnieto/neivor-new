@@ -7,6 +7,14 @@ wp_enqueue_script(
     null,
     true
 );
+$filter_handle = "filter-dropdown-js";
+wp_enqueue_script(
+    $filter_handle,
+    get_template_directory_uri() . "/js/partials-min/filter-dropdown.min.js",
+    array("jquery"),
+    null,
+    true
+);
 ?>
 
 <?php
@@ -39,7 +47,7 @@ if ($queried_object instanceof WP_Term) {
     }
 }
 ?>
-<section class="filter-blog-partial-0a1dca">
+<section class="filter-blog-partial-0a1dca" data-filter-dropdown>
     
     <div class="svg-top">
         <svg width="1440" height="148" viewBox="0 0 1440 148" fill="none" xmlns="http://www.w3.org/2000/svg">

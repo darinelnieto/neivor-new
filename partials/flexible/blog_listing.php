@@ -37,6 +37,7 @@ if ($source_type === 'success_stories') {
     data-post-type="<?= esc_attr($source_type); ?>"
     data-taxonomy="<?= esc_attr($taxonomy); ?>"
     data-term-id="<?= esc_attr($term_id); ?>"
+    data-pagination="<?= !empty($blog_listing['show_pagination']) ? 'true' : 'false'; ?>"
 >
     <div class="container">
         <div class="row">
@@ -81,7 +82,11 @@ if ($source_type === 'success_stories') {
         </div>
         <div class="row">
             <div class="col-12 text-center">
-                <button class="load-more-btn btn btn-primary">Cargar Más</button>
+                <?php if(!empty($blog_listing['show_pagination'])): ?>
+                    <nav class="blog-listing-pagination d-none" aria-label="Paginación"></nav>
+                <?php else: ?>
+                    <button class="load-more-btn btn btn-primary">Cargar Más</button>
+                <?php endif; ?>
             </div>
         </div>
     </div>

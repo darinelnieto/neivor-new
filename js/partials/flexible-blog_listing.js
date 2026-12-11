@@ -11,7 +11,7 @@ $(document).ready(function () {
     let searchTimer = null;
     let currentRequest = null;
     const isMobile = $(window).width() < 576;
-    const postsPerPage = isMobile ? 3 : 6;
+    const postsPerPage = 6;
 
     const postType = section.data('post-type') ? section.data('post-type') : 'blogs';
     const taxonomy = section.data('taxonomy') ? section.data('taxonomy') : 'blog_cat';
@@ -20,6 +20,8 @@ $(document).ready(function () {
     const loadMoreBtn = section.find('.load-more-btn');
     const viewButtons = section.find('.option button');
     const searchInput = section.find('.blog-listing-search-input');
+    const paginationMode = section.data('pagination') === true || section.data('pagination') === 'true';
+    const pagination = section.find('.blog-listing-pagination');
 
     // Initial load
     loadPosts(1);
@@ -31,6 +33,18 @@ $(document).ready(function () {
             currentPage++;
             loadPosts(currentPage);
         }
+    });
+
+    // Pagination click
+    pagination.on('click', '.page-btn, .page-nav', function (e) {
+        e.preventDefault();
+        const page = parseInt($(this).data('page'), 10);
+        if (!page || page === currentPage || page < 1 || page > totalPages) {
+            return;
+        }
+        currentPage = page;
+        loadPosts(currentPage);
+        $('html, body').animate({ scrollTop: section.offset().top - 100 }, 400);
     });
 
     // Async search
@@ -64,7 +78,7 @@ $(document).ready(function () {
         if (currentRequest) {
             currentRequest.abort();
         }
-        if (page === 1) {
+        if (page === 1 || paginationMode) {
             postsContainer.addClass('is-loading');
         }
         currentRequest = $.ajax({
@@ -83,6 +97,9 @@ $(document).ready(function () {
                 renderPosts(response.posts, page);
 
                 loadMoreBtn.toggle(currentPage < totalPages);
+                if (paginationMode) {
+                    renderPagination();
+                }
             },
             error: function (error, status) {
                 if (status === 'abort') {
@@ -124,10 +141,56 @@ $(document).ready(function () {
             </article>
         `).join('');
 
-        if (page === 1) {
+        if (page === 1 || paginationMode) {
             postsContainer.html(postsHTML);
         } else {
             postsContainer.append(postsHTML);
         }
+    }
+    function renderPagination() {
+        if (!totalPages || totalPages <= 1) {
+            pagination.html('').addClass('d-none');
+            return;
+        }
+        pagination.removeClass('d-none');
+        const current = currentPage;
+        const isPrevDisabled = current <= 1;
+        const isNextDisabled = current >= totalPages;
+        const pageBtn = page => `<button type="button" class="page-btn${page === current ? ' active' : ''}" data-page="${page}"${page === current ? ' aria-current="page"' : ''}>${page}</button>`;
+        const ellipsis = '<span class="pagination-ellipsis">...</span>';
+        let visiblePages = [];
+
+        if (isMobile) {
+            // Móvil: sin "...", el 1 fijo + hasta 3 páginas reales alrededor de la actual
+            let start = Math.max(2, current - 1);
+            const end = Math.min(totalPages, start + 2);
+            start = Math.max(2, end - 2);
+            visiblePages.push(1);
+            for (let i = start; i <= end; i++) {
+                visiblePages.push(i);
+            }
+        } else if (totalPages <= 5) {
+            for (let i = 1; i <= totalPages; i++) {
+                visiblePages.push(i);
+            }
+        } else if (current <= 2) {
+            visiblePages = [1, 2, 3, 'ellipsis', totalPages];
+        } else if (current === 3) {
+            visiblePages = [1, 2, 3, 4, 'ellipsis', totalPages];
+        } else if (current === totalPages - 2) {
+            visiblePages = [1, 'ellipsis', totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+        } else if (current >= totalPages - 1) {
+            visiblePages = [1, 'ellipsis', totalPages - 2, totalPages - 1, totalPages];
+        } else {
+            visiblePages = [1, 'ellipsis', current - 1, current, current + 1, 'ellipsis', totalPages];
+        }
+
+        const pages = [];
+        pages.push(`<button type="button" class="page-nav${isPrevDisabled ? ' disabled' : ''}" data-page="${current - 1}"${isPrevDisabled ? ' disabled' : ''}><svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2.23125 5.25L5.49792 8.51667L4.66667 9.33333L0 4.66667L4.66667 0L5.49792 0.816667L2.23125 4.08333H9.33333V5.25H2.23125Z" fill="#B8B2CC"/></svg> Anterior</button>`);
+        visiblePages.forEach(page => {
+            pages.push(page === 'ellipsis' ? ellipsis : pageBtn(page));
+        });
+        pages.push(`<button type="button" class="page-nav${isNextDisabled ? ' disabled' : ''}" data-page="${current + 1}"${isNextDisabled ? ' disabled' : ''}>Siguiente <svg width="10" height="10" viewBox="0 0 10 10" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7.10208 5.25H0V4.08333H7.10208L3.83542 0.816667L4.66667 0L9.33333 4.66667L4.66667 9.33333L3.83542 8.51667L7.10208 5.25Z" fill="#5A3ED9"/></svg></button>`);
+        pagination.html(pages.join(''));
     }
 });

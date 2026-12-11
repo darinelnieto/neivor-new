@@ -17,6 +17,20 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 $suscription = get_field('suscription_group', 'option');
 
+// Título y descripción: independientes desde el bloque flexible del post (si está activo), si no, los del option page.
+$suscription_title = $suscription['title'] ?? '';
+$suscription_description = $suscription['description'] ?? '';
+$page_sections = get_field('page_sections', get_queried_object());
+if(!empty($page_sections)):
+    foreach($page_sections as $section):
+        if(($section['acf_fc_layout'] ?? '') === 'single_blog-suscription_form' && !empty($section['independent_content'])):
+            $suscription_title = $section['title'] ?? '';
+            $suscription_description = $section['description'] ?? '';
+            break;
+        endif;
+    endforeach;
+endif;
+
 // Formulario según categoría del post (Preventas / Rentas); Condominios o cualquier otra usa el principal.
 $hubspot_embed = isset($suscription['hubspot_form']) ? (string) $suscription['hubspot_form'] : '';
 if(has_category(array('preventas', 'Preventas')) && !empty($suscription['hubspot_form_preventas'])):
@@ -42,12 +56,12 @@ $form_dom_id = wp_unique_id('suscription-form-');
     <div class="container">
         <div class="row">
             <div class="col-12">
-                <div class="card-form row align-items-center">
-                    <div class="col-12 col-md-6 col-lg-7 mb-4 mb-md-0">
-                        <?php if(!empty($suscription['title'])): ?>
-                            <h2 class="title"><?= $suscription['title']; ?></h2>
-                        <?php endif; if(!empty($suscription['description'])): ?>
-                            <p class="descrption"><?= $suscription['description']; ?></p>
+                <div class="card-form row align-items-center justify-content-between">
+                    <div class="col-12 col-md-6 col-lg-6 mb-4 mb-md-0">
+                        <?php if(!empty($suscription_title)): ?>
+                            <h2 class="title"><?= $suscription_title; ?></h2>
+                        <?php endif; if(!empty($suscription_description)): ?>
+                            <p class="descrption"><?= $suscription_description; ?></p>
                         <?php endif ?>
                     </div>
                     <div class="col-12 col-md-6 col-lg-5 form-container">

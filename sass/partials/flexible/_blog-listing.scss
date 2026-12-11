@@ -263,6 +263,78 @@
         }
     }
 
+    // Pagination (alternativa a .load-more-btn, se activa con el campo ACF show_pagination)
+    .blog-listing-pagination {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 8px;
+
+        button,
+        .pagination-ellipsis {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            line-height: 1;
+            border: none;
+            transition: all .2s ease;
+        }
+
+        .page-btn,
+        .pagination-ellipsis {
+            min-width: 32px;
+            height: 28px;
+            padding: 0 10px;
+            border-radius: 99px;
+            background: #F7F1FF;
+            color: $violeta;
+        }
+
+        .page-btn {
+            &:hover {
+                background: #E0D9FF;
+            }
+
+            &.active {
+                width: 28px;
+                min-width: 28px;
+                padding: 0;
+                border-radius: 50%;
+                background: #7E66FC;
+                color: $white;
+                cursor: default;
+            }
+        }
+
+        .page-nav {
+            gap: 6px;
+            padding: 0 4px;
+            background: transparent;
+            color: $violeta;
+
+            svg path {
+                fill: $violeta;
+            }
+
+            &.disabled {
+                color: #595C5D;
+                cursor: default;
+
+                svg path {
+                    fill: #595C5D;
+                }
+            }
+        }
+
+        button:focus {
+            outline: none;
+            box-shadow: none;
+        }
+    }
+
     @media (max-width: 768px) {
         padding: 48px 0;
 

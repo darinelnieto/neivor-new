@@ -1,8 +1,17 @@
 <?php
-$script_handle = "flexible-filter_blog-js";
+// JS reemplazado por el compartido filter-dropdown.js
+// $script_handle = "flexible-filter_blog-js";
+// wp_enqueue_script(
+//     $script_handle,
+//     get_template_directory_uri() . "/js/partials-min/flexible-filter_blog.min.js",
+//     array("jquery"),
+//     null,
+//     true
+// );
+$filter_handle = "filter-dropdown-js";
 wp_enqueue_script(
-    $script_handle,
-    get_template_directory_uri() . "/js/partials-min/flexible-filter_blog.min.js",
+    $filter_handle,
+    get_template_directory_uri() . "/js/partials-min/filter-dropdown.min.js",
     array("jquery"),
     null,
     true
@@ -42,7 +51,7 @@ if (!$archive_link) {
     $archive_link = home_url('/');
 }
 ?>
-<section class="filter-blog-partial-0a1dca flexible-filter-blog-5d8e91">
+<section class="filter-blog-partial-0a1dca flexible-filter-blog-5d8e91" data-filter-dropdown>
 
     <div class="svg-top">
         <svg width="1440" height="148" viewBox="0 0 1440 148" fill="none" xmlns="http://www.w3.org/2000/svg">

@@ -1,7 +1,7 @@
 (function ($) {
 	'use strict';
 
-	var root = $('.flexible-filter-blog-5d8e91');
+	var root = $('.filter-blog-partial-0a1dca');
 	if (!root.length) {
 		return;
 	}
@@ -21,7 +21,7 @@
 	});
 
 	$(document).on('click', function (event) {
-		if (!$(event.target).closest('.flexible-filter-blog-5d8e91 .filter-item').length) {
+		if (!$(event.target).closest('.filter-blog-partial-0a1dca .filter-item').length) {
 			root.find('.filter-item').removeClass('show');
 		}
 	});

@@ -1,0 +1,29 @@
+.blog-featured-resource-partial-250d6f {
+    .featured-card{
+        border-radius: 28px;
+        padding: 40px 48px;
+        @media(max-width:768px){
+            padding: 32px 24px;
+            border-radius: 16px;
+        }
+        .badge-label{
+            background: #7E66FC;
+            border-radius: 35px;
+            padding: 5px 12px;
+        }
+        .secondary-link{
+            transition: all .2s ease;
+            &:hover{
+                color: $violeta_dark;
+            }
+        }
+        .resource-image{
+            aspect-ratio: 440 / 245;
+            border: 1px solid #E0D9FF66;
+            box-shadow: 0px 1px 2px 0px #0000000D;
+            img{
+                object-fit: cover;
+            }
+        }
+    }
+}

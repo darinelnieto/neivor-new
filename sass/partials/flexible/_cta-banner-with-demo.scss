@@ -1,0 +1,114 @@
+.cta-banner-with-demo-partial-d04b07 {
+    .cta-card{
+        position: relative;
+        overflow: hidden;
+        max-width: 1024px;
+        margin: 0 auto;
+        padding: 80px;
+        gap: 16px;
+        background: #0C0F10;
+        border-radius: 32px;
+        // Blurred glows (top-right / bottom-left)
+        &::before,
+        &::after{
+            content: "";
+            position: absolute;
+            width: 256px;
+            height: 256px;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: .2;
+            pointer-events: none;
+        }
+        &::before{
+            top: 0;
+            right: 0;
+            background: #7E66FC;
+        }
+        &::after{
+            bottom: 0;
+            left: 0;
+            background: #6B46AE;
+        }
+        > *{
+            position: relative;
+            z-index: 1;
+        }
+        .eyebrow{
+            font-size: 12px;
+            line-height: 16px;
+            letter-spacing: 1.2px;
+            color: #7E66FC;
+        }
+        .title{
+            font-size: 48px;
+            line-height: 48px;
+            max-width: 864px;
+        }
+        .subtitle{
+            max-width: 672px;
+            padding-top: 8px;
+            line-height: 28px;
+            color: #9B9D9E;
+        }
+        .actions{
+            position: relative;
+            padding-top: 24px;
+            gap: 16px;
+        }
+        .main-btn{
+            display: inline-block;
+            background: #7E66FC;
+            color: #ffffff;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1;
+            padding: 16px 40px;
+            border-radius: 9999px;
+            text-decoration: none;
+            transition: background 0.2s;
+            position: relative;
+            z-index: 1;
+            &:hover {
+                background: #6450d6;
+                color: #ffffff;
+            }
+            @media (max-width: 768px) {
+                width: 100%;
+                text-align: center;
+                padding: 16px 24px;
+                background: linear-gradient(90deg, #5A3ED6 0%, #A192FF 100%);
+            }
+        }
+        .secondary-link{
+            opacity: .85;
+            white-space: nowrap;
+            transition: opacity .2s ease;
+        }
+        // Desktop: button stays centered, secondary link hangs to its right (as in Figma)
+        @media(min-width:768px){
+            .secondary-link{
+                position: absolute;
+                left: calc(100% + 16px);
+                top: calc(24px + 28px);
+                transform: translateY(-50%);
+            }
+        }
+        @media(max-width:767.98px){
+            padding: 48px 24px;
+            border-radius: 16px;
+            .title{
+                font-size: 28px;
+                line-height: 34px;
+            }
+            .subtitle{
+                font-size: 16px !important;
+                line-height: 24px;
+            }
+            .actions,
+            .main-btn{
+                width: 100%;
+            }
+        }
+    }
+}
