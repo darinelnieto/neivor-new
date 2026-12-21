@@ -1031,6 +1031,72 @@ function neivor_hubspot_context($params) {
   return $context;
 }
 
+/**
+ * Field names of a HubSpot form (hidden ones included), cached 6 hours.
+ */
+function neivor_hubspot_form_field_names($portal_id, $form_id, $region = 'na1') {
+  $cache_key = 'neivor_hs_fields_' . md5($portal_id . $form_id);
+  $names = get_transient($cache_key);
+  if (is_array($names)) {
+    return $names;
+  }
+
+  $host = 'na1' === $region ? 'forms.hsforms.com' : 'forms-' . $region . '.hsforms.com';
+  $response = wp_remote_get(
+    sprintf('https://%s/embed/v3/form/%s/%s/json', $host, rawurlencode($portal_id), rawurlencode($form_id)),
+    array('timeout' => 10)
+  );
+  $body = is_wp_error($response) ? null : json_decode(wp_remote_retrieve_body($response), true);
+  if (!is_array($body) || empty($body['form'])) {
+    return array();
+  }
+
+  $names = array();
+  foreach ($body['form']['formFieldGroups'] ?? array() as $group) {
+    foreach ($group['fields'] ?? array() as $field) {
+      if (!empty($field['name'])) {
+        $names[] = $field['name'];
+      }
+    }
+  }
+  set_transient($cache_key, $names, 6 * HOUR_IN_SECONDS);
+
+  return $names;
+}
+
+/**
+ * Adds the attribution values (fuente, UTMs, formulario_origen) sent by the browser,
+ * only for the fields that exist in the HubSpot form, so a form without them never fails.
+ */
+function neivor_hubspot_add_attribution($fields, $params, $portal_id, $form_id, $region = 'na1') {
+  $attribution = $params['attribution'] ?? array();
+  if (!is_array($attribution) || empty($attribution)) {
+    return $fields;
+  }
+
+  $form_fields = neivor_hubspot_form_field_names($portal_id, $form_id, $region);
+  $filled = array();
+  foreach ($fields as $field) {
+    if ('' !== $field['value']) {
+      $filled[] = $field['name'];
+    }
+  }
+
+  foreach ($attribution as $name => $value) {
+    $name = sanitize_key($name);
+    $value = sanitize_text_field((string) $value);
+    if ('' === $value || !in_array($name, $form_fields, true) || in_array($name, $filled, true)) {
+      continue;
+    }
+    $fields = array_values(array_filter($fields, function ($field) use ($name) {
+      return $field['name'] !== $name;
+    }));
+    $fields[] = array('name' => $name, 'value' => $value);
+  }
+
+  return $fields;
+}
+
 function neivor_hubspot_resource_form_handler($request) {
   $form_id = sanitize_text_field($request->get_param('formId'));
   $portal_id = sanitize_text_field($request->get_param('portalId'));
@@ -1197,6 +1263,8 @@ function neivor_hubspot_resource_submit_handler($request) {
   if (empty($fields)) {
     return new WP_Error('empty_fields', 'El formulario no contiene datos.', array('status' => 400));
   }
+
+  $fields = neivor_hubspot_add_attribution($fields, $params, $portal_id, $form_id, $region);
 
   $payload = array(
     'fields' => $fields,
@@ -1478,6 +1546,9 @@ function neivor_hubspot_subscribe_handler($request) {
   if (!$is_dynamic_form && !is_email($email)) {
     return new WP_Error('invalid_email', 'El email no es valido', array('status' => 400));
   }
+
+  $region = sanitize_key($params['region'] ?? 'na1');
+  $fields = neivor_hubspot_add_attribution($fields, $params, $portal_id, $form_id, in_array($region, array('na1', 'eu1'), true) ? $region : 'na1');
 
   $payload = array(
     'fields' => $fields,

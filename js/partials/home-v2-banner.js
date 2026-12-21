@@ -104,6 +104,9 @@
         feedback.setAttribute('aria-live', 'polite');
         form.appendChild(feedback);
         container.replaceChildren(form);
+        if (window.neivorTracking) {
+            window.neivorTracking.watchForm(form, window.neivorTracking.pageName());
+        }
 
         form.addEventListener('submit', async function (event) {
             event.preventDefault();
@@ -122,6 +125,7 @@
             });
             submit.disabled = true;
             feedback.textContent = 'Enviando...';
+            var startedAt = Date.now();
 
             try {
                 var response = await fetch(container.dataset.submitEndpoint, {
@@ -131,6 +135,7 @@
                         portalId: container.dataset.portalId,
                         formId: container.dataset.formId,
                         fields: fields,
+                        attribution: window.neivorAttribution ? window.neivorAttribution.values(form.dataset.formularioOrigen) : {},
                         pageUri: window.location.href,
                         pageName: document.title,
                         hutk: window.neivorAttribution ? window.neivorAttribution.getUtk() : ''
@@ -141,6 +146,9 @@
                     throw new Error(data && data.message ? data.message : 'No se pudo enviar el formulario.');
                 }
                 // console.info('HubSpot hero submitted fields:', data.submitted_fields || fields);
+                if (window.neivorTracking) {
+                    window.neivorTracking.formSent(form, startedAt);
+                }
 
                 var submitScript = container.dataset.submitScript;
                 if (submitScript) {
@@ -151,6 +159,9 @@
                 form.reset();
             } catch (error) {
                 feedback.textContent = error.message || 'Ocurrio un error al enviar.';
+                if (window.neivorTracking) {
+                    window.neivorTracking.formError(form, error.message);
+                }
             } finally {
                 submit.disabled = false;
             }
@@ -181,6 +192,9 @@
                 renderForm(container, definition);
             } catch (error) {
                 container.textContent = error.message || 'No se pudo cargar el formulario.';
+                if (window.neivorTracking) {
+                    window.neivorTracking.formNotLoaded(window.neivorTracking.pageName(), error.message);
+                }
             }
         });
     }

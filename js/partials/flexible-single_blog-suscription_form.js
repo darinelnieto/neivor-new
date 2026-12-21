@@ -12,6 +12,10 @@
         var portalId = form.dataset.portalId;
         var formId = form.dataset.formId;
 
+        if (window.neivorTracking) {
+            window.neivorTracking.watchForm(form, 'Blog');
+        }
+
         form.addEventListener('submit', async function (event) {
             event.preventDefault();
 
@@ -26,6 +30,7 @@
 
             submitButton.disabled = true;
             feedback.textContent = 'Enviando...';
+            var startedAt = Date.now();
 
             try {
                 var response = await fetch(endpoint, {
@@ -39,6 +44,7 @@
                         email: email,
                         firstname: firstName,
                         contentPreference: contentPreference,
+                        attribution: window.neivorAttribution ? window.neivorAttribution.values(form.dataset.formularioOrigen) : {},
                         pageUri: window.location.href,
                         pageName: document.title,
                         hutk: window.neivorAttribution ? window.neivorAttribution.getUtk() : ''
@@ -51,10 +57,16 @@
                     throw new Error((data && data.message) ? data.message : 'No se pudo enviar el formulario.');
                 }
 
+                if (window.neivorTracking) {
+                    window.neivorTracking.formSent(form, startedAt);
+                }
                 feedback.textContent = 'Gracias, tu suscripcion fue enviada.';
                 form.reset();
             } catch (error) {
                 feedback.textContent = error.message || 'Ocurrio un error al enviar.';
+                if (window.neivorTracking) {
+                    window.neivorTracking.formError(form, error.message);
+                }
             } finally {
                 submitButton.disabled = false;
             }
