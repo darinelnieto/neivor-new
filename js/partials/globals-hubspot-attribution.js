@@ -152,7 +152,26 @@
         Object.keys(data || {}).forEach(function (key) {
             payload[key] = data[key];
         });
+        // GA4 first: GTM adds internal keys to the payload once it is pushed.
+        sendToGa4(eventName, payload);
         window.dataLayer.push(payload);
+    }
+
+    // GA4 is loaded with gtag (Rank Math), not by GTM: send the event directly.
+    function sendToGa4(eventName, payload) {
+        if (typeof window.gtag !== 'function') {
+            return;
+        }
+        var params = {};
+        Object.keys(payload).forEach(function (key) {
+            if (key !== 'event' && payload[key] !== null && payload[key] !== '') {
+                params[key] = payload[key];
+            }
+        });
+        if (params.tipo_visitante) {
+            window.gtag('set', 'user_properties', {tipo_visitante: params.tipo_visitante});
+        }
+        window.gtag('event', eventName, params);
     }
 
     // Home path = "Inicio"; any other page = its title without the site name.
@@ -194,6 +213,9 @@
         try {
             if (window.localStorage.getItem(currentClientKey)) {
                 window.dataLayer.push({tipo_visitante: 'Cliente actual'});
+                if (typeof window.gtag === 'function') {
+                    window.gtag('set', 'user_properties', {tipo_visitante: 'Cliente actual'});
+                }
             }
         } catch (error) {
             return;
