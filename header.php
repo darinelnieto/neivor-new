@@ -29,6 +29,20 @@ if ( ! defined( 'ABSPATH' ) ) {
   <meta name="author" content="Neivor">
   <meta name="viewport" content="width=device-width">
   <link rel="pingback" href="<?php bloginfo('pingback_url'); ?>" />
+  <!-- GA4 user property before Rank Math's gtag config, so page_view carries it -->
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    (function () {
+      var tipoVisitante = 'Prospecto';
+      try {
+        if (window.localStorage.getItem('neivor_cliente_actual')) {
+          tipoVisitante = 'Cliente actual';
+        }
+      } catch (error) {}
+      gtag('set', 'user_properties', {tipo_visitante: tipoVisitante});
+    })();
+  </script>
   <?php wp_head(); ?>
   <!-- Meta Pixel Code -->
   <script>
