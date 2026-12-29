@@ -20,8 +20,6 @@ if ( ! defined( 'ABSPATH' ) ) {
   'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
   })(window,document,'script','dataLayer','GTM-KTR4M74');</script>
   <!-- End Google Tag Manager -->
-  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KTR4M74"
-  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>	
   <meta charset="utf-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
   <title><?php wp_title('|', true, 'right'); ?> <?php bloginfo('name'); ?></title>
@@ -73,6 +71,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 </head>
 
 <body <?php body_class(); ?>>
+  <!-- Google Tag Manager (noscript) -->
+  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-KTR4M74"
+  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+  <!-- End Google Tag Manager (noscript) -->
 <div id="page"> <!-- +Page container -->
 
   <header id="header-wrapper">
