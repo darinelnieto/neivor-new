@@ -101,7 +101,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     </div>
   </header>
   <div class="movil-overly-sub-menu d-flex d-md-none align-items-center justify-content-between py-3 px-3">
-      <a href="https://www.neivor.com/agenda-una-demo-asesoria" class="see-demo-link fw-600 p-size-16 px-3" target="_self">
+      <a href="<?= is_page('agenda-una-demo-asesoria') ? '#' : 'https://www.neivor.com/agenda-una-demo-asesoria'; ?>" class="see-demo-link fw-600 p-size-16 px-3" target="_self">
         <span>Ver Demo</span>
       </a>
       <?php $quick_links = get_field('movil_quick_links', 'option'); ?>

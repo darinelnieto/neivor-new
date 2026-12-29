@@ -832,6 +832,11 @@ table.bg-none:not(.form-table) thead th.bg-purple-light-2{
     z-index: 100;
     background: $gray;
     box-shadow: -6px 0px 7px -5px #000;
+    transition: transform .3s ease, visibility .3s ease;
+    &.is-hidden{
+        transform: translateY(110%);
+        visibility: hidden;
+    }
     .see-demo-link{
         display: flex;
         align-items: center;

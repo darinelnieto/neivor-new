@@ -34,6 +34,25 @@ $(document).ready(function() {
         setQuickLinks(false);
       }
     });
+
+    // Hide the bottom bar while a form is on screen, so it never covers the submit button
+    var bottom_bar = $('.movil-overly-sub-menu');
+    var forms = document.querySelectorAll('.form-new');
+    if(forms.length && 'IntersectionObserver' in window){
+      var visible_forms = [];
+      var form_observer = new IntersectionObserver(function(entries){
+        entries.forEach(function(entry){
+          visible_forms = visible_forms.filter(function(form){ return form !== entry.target; });
+          if(entry.isIntersecting){
+            visible_forms.push(entry.target);
+          }
+        });
+        bottom_bar.toggleClass('is-hidden', visible_forms.length > 0);
+      });
+      forms.forEach(function(form){
+        form_observer.observe(form);
+      });
+    }
   }
 
   function openNav(){
