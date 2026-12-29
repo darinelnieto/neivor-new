@@ -103,7 +103,8 @@
         feedback.className = 'hubspot-feedback mt-2 mb-0';
         feedback.setAttribute('aria-live', 'polite');
         form.appendChild(feedback);
-        container.replaceChildren(form);
+        container.textContent = '';
+        container.appendChild(form);
         if (window.neivorTracking) {
             window.neivorTracking.watchForm(form, window.neivorTracking.pageName());
         }
