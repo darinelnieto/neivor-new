@@ -232,6 +232,17 @@
                 max-width: 311px;
             }
         }
+        .iti{
+            display: block;
+            width: 100%;
+            max-width: 567px;
+            @media(max-width:768px){
+                max-width: 311px;
+            }
+            .iti__selected-country, .iti__selected-country-primary{
+                border-radius: 40px 0 0 40px;
+            }
+        }
         .hubspot-privacy-policy{
             p{
                 margin-bottom: 1.5rem;

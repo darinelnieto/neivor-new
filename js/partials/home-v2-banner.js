@@ -3,6 +3,59 @@
         return value == null ? '' : String(value);
     }
 
+    // Selector de pais e indicativo para los campos de telefono.
+    function setupPhones(form, utilsUrl) {
+        if (!window.intlTelInput) {
+            return [];
+        }
+
+        return Array.from(form.querySelectorAll('input[type="tel"]')).map(function (input) {
+            var iti = window.intlTelInput(input, {
+                initialCountry: 'mx',
+                countryOrder: ['mx', 'co'],
+                countryNameLocale: 'es',
+                separateDialCode: true,
+                placeholderNumberPolicy: 'OFF',
+                dropdownParent: document.body,
+                loadUtils: utilsUrl ? function () { return import(utilsUrl); } : null,
+                uiTranslations: {
+                    selectedCountryAriaLabel: 'Cambiar país para el número de teléfono, seleccionado ${countryName} (${dialCode})',
+                    noCountrySelected: 'Selecciona el país para el número de teléfono',
+                    countryListAriaLabel: 'Lista de países',
+                    searchPlaceholder: 'Buscar',
+                    clearSearchAriaLabel: 'Borrar búsqueda',
+                    closeCountrySelectorAriaLabel: 'Cerrar',
+                    searchEmptyState: 'No se han encontrado resultados',
+                    searchSummaryAria: function (count) {
+                        return count === 1 ? '1 resultado encontrado' : count + ' resultados encontrados';
+                    }
+                }
+            });
+            // Si las utilidades no cargan, el numero se arma sin ellas.
+            iti.promise.catch(function () {});
+            input.addEventListener('input', function () {
+                input.setCustomValidity('');
+            });
+            input.addEventListener('countrychange', function () {
+                input.setCustomValidity('');
+            });
+            return {input: input, iti: iti};
+        });
+    }
+
+    function phoneNumber(phone) {
+        var value = phone.input.value.trim();
+        if (!value) {
+            return '';
+        }
+        if (window.intlTelInput.utils) {
+            return phone.iti.getNumber();
+        }
+        var country = phone.iti.getSelectedCountry();
+        var digits = value.replace(/\D/g, '');
+        return value.charAt(0) === '+' || !country ? value : '+' + country.dialCode + digits;
+    }
+
     function createField(field) {
         var wrapper = document.createElement('div');
         wrapper.className = 'mb-3';
@@ -53,7 +106,7 @@
             return wrapper;
         } else {
             input = document.createElement('input');
-            input.type = fieldType === 'phone' ? 'tel' : fieldType;
+            input.type = fieldType === 'phone' || fieldType === 'phonenumber' ? 'tel' : fieldType;
         }
 
         input.name = field.name;
@@ -105,12 +158,17 @@
         form.appendChild(feedback);
         container.textContent = '';
         container.appendChild(form);
+        var phones = setupPhones(form, container.dataset.phoneUtils);
         if (window.neivorTracking) {
             window.neivorTracking.watchForm(form, window.neivorTracking.pageName());
         }
 
         form.addEventListener('submit', async function (event) {
             event.preventDefault();
+            phones.forEach(function (phone) {
+                var invalid = phone.input.value.trim() && window.intlTelInput.utils && !phone.iti.isValidNumber();
+                phone.input.setCustomValidity(invalid ? 'Escribe un número de teléfono válido para el país seleccionado.' : '');
+            });
             if (!form.checkValidity()) {
                 form.reportValidity();
                 return;
@@ -123,6 +181,9 @@
             var fields = {};
             new FormData(form).forEach(function (fieldValue, name) {
                 fields[name] = fields[name] ? fields[name] + ';' + fieldValue : fieldValue;
+            });
+            phones.forEach(function (phone) {
+                fields[phone.input.name] = phoneNumber(phone);
             });
             submit.disabled = true;
             feedback.textContent = 'Enviando...';

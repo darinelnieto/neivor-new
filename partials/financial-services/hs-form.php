@@ -59,11 +59,13 @@ if ($form_to_render) {
     );
     $submit_endpoint = rest_url('neivor/v1/hubspot-subscribe');
 
+    wp_enqueue_style('intl-tel-input', get_template_directory_uri() . '/js/intl-tel-input/css/intlTelInput.min.css', array(), '29.5.13');
+    wp_enqueue_script('intl-tel-input', get_template_directory_uri() . '/js/intl-tel-input/js/intlTelInput.min.js', array(), '29.5.13', true);
     wp_enqueue_script(
         'home-v2-banner-js',
         get_template_directory_uri() . '/js/partials-min/home-v2-banner.min.js',
-        array(),
-        null,
+        array('intl-tel-input'),
+        sajo_asset_version('/js/partials-min/home-v2-banner.min.js'),
         true
     );
 }
@@ -80,6 +82,7 @@ if ($form_to_render) {
                         class="form-new"
                         data-form-endpoint="<?= esc_url($form_endpoint); ?>"
                         data-submit-endpoint="<?= esc_url($submit_endpoint); ?>"
+                        data-phone-utils="<?= esc_url(get_template_directory_uri() . '/js/intl-tel-input/js/utils.js'); ?>"
                         data-portal-id="<?= esc_attr($form_to_render['portalId']); ?>"
                         data-form-id="<?= esc_attr($form_to_render['formId']); ?>"
                         data-region="<?= esc_attr($form_to_render['region']); ?>"
